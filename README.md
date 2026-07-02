@@ -50,6 +50,10 @@ python -m unittest discover -s tests -p "*smoke*.py"
 
 `docs/two_hundred_question_coverage.md`
 
+测试计划见：
+
+`docs/test_plan.md`
+
 数据源：
 
 `..\fund_local_demo\instance\funddatabase_demo.sqlite`

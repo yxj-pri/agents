@@ -3,7 +3,7 @@ from __future__ import annotations
 import sqlite3
 from typing import Any
 
-from .conditions import build_advanced_where, build_where
+from .conditions import build_advanced_where, build_where, equals_clause
 from .config import DEFAULT_SUMMARY_METRICS, TARGETS
 from .params import require_param
 from .sql import headers_for, json_number_expr, json_path, json_text_expr, json_value_expr, require_target, select_sql, validate_fields, validate_group_field, validate_numeric_fields
