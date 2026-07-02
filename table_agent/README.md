@@ -27,9 +27,16 @@ Both commands call the same implementation.
 |---|---|
 | `__init__.py` | Curated public API for callers and tests. |
 | `__main__.py` | `python -m table_agent` CLI entrypoint. |
-| `core.py` | Current implementation module for schema config, SQL helpers, query operations, tool registry, safe calls, and CLI. |
+| `config.py` | Target metadata, field vocabularies, tool descriptions, default metrics, and `QueryContext`. |
+| `db.py` | SQLite connection helper. |
+| `sql.py` | JSON field SQL expressions, field validation, and SELECT helpers. |
+| `conditions.py` | Simple filters, advanced conditions, field comparisons, and derived business predicates. |
+| `operations.py` | Record lookup, count, sum, group, distinct, rank, summary, duplicate checks, and project-fund joins. |
+| `params.py` | Required parameter validation helpers. |
+| `tools.py` | Public tool functions, `TOOLS` registry, schema output, safe calls, and legacy question response. |
+| `cli.py` | Shared CLI implementation. |
+| `core.py` | Compatibility re-export for older imports. |
 
 ## Refactor Boundary
 
-This is a low-risk package refactor. It keeps the SQL behavior unchanged while making the call surface easier to find. A later deeper split can move `core.py` sections into `config.py`, `sql.py`, `conditions.py`, `operations.py`, and `registry.py` once the package API is stable.
-
+This refactor keeps the SQL behavior unchanged while making the call surface easier to find. New code should import from `table_agent`; older code can still import from `agent.py` or `table_agent.core`.

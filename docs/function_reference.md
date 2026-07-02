@@ -95,7 +95,7 @@
 
 ## SQLite Table Agent
 
-`table_agent` 是事实查询和计算工具箱。它不做自然语言理解，只执行 LLM 已经选择好的工具和结构化参数。根目录 `agent.py` 现在保留为兼容入口，实际实现位于 `table_agent/core.py`。
+`table_agent` 是事实查询和计算工具箱。它不做自然语言理解，只执行 LLM 已经选择好的工具和结构化参数。根目录 `agent.py` 现在保留为兼容入口；实际实现已拆到 `table_agent/config.py`、`sql.py`、`conditions.py`、`operations.py`、`tools.py` 和 `cli.py`。
 
 ### Connection and SQL Helpers
 

@@ -1,13 +1,15 @@
 """Public API for the wuxijob table query agent."""
 
-from .core import (
+from .config import (
     DEFAULT_DB_PATH,
     FILTER_FIELDS,
     NUMERIC_FIELDS,
     TARGETS,
-    TOOLS,
     TOOL_DESCRIPTIONS,
     QueryContext,
+)
+from .tools import (
+    TOOLS,
     advanced_fund_query,
     advanced_project_query,
     call_tool,
@@ -73,4 +75,3 @@ __all__ = [
     "summarize_projects",
     "tool_schema",
 ]
-
