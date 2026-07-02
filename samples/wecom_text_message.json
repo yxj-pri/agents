@@ -1,0 +1,25 @@
+{
+  "cmd": "aibot_msg_callback",
+  "headers": {
+    "req_id": "sample-req-text-001",
+    "timestamp": 1782961200
+  },
+  "body": {
+    "msgid": "MSG_TEXT_001",
+    "aibotid": "AIBOT_DEMO",
+    "chatid": "CHAT_SINGLE_001",
+    "chattype": "single",
+    "from": {
+      "userid": "USER_001",
+      "name": "Demo User"
+    },
+    "msgtype": "text",
+    "text": {
+      "content": "你好，帮我看看这个问题应该怎么处理"
+    },
+    "quote": {
+      "msgid": "MSG_QUOTED_000"
+    }
+  }
+}
+

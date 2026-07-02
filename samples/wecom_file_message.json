@@ -1,0 +1,25 @@
+{
+  "cmd": "aibot_msg_callback",
+  "headers": {
+    "req_id": "sample-req-file-001",
+    "timestamp": 1782961220
+  },
+  "body": {
+    "msgid": "MSG_FILE_001",
+    "aibotid": "AIBOT_DEMO",
+    "chatid": "CHAT_SINGLE_002",
+    "chattype": "single",
+    "from": {
+      "userid": "USER_003",
+      "name": "File User"
+    },
+    "msgtype": "file",
+    "file": {
+      "filename": "questions.xlsx",
+      "url": "https://example.invalid/download/questions.xlsx",
+      "aeskey": "SAMPLE_AES_KEY",
+      "size": 2048
+    }
+  }
+}
+

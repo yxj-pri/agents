@@ -1,0 +1,22 @@
+{
+  "cmd": "aibot_msg_callback",
+  "headers": {
+    "req_id": "sample-req-table-001",
+    "timestamp": 1782961210
+  },
+  "body": {
+    "msgid": "MSG_TABLE_001",
+    "aibotid": "AIBOT_DEMO",
+    "chatid": "CHAT_GROUP_001",
+    "chattype": "group",
+    "from": {
+      "userid": "USER_002",
+      "name": "Finance User"
+    },
+    "msgtype": "text",
+    "text": {
+      "content": "@机器人 无锡已上市项目的投资金额合计是多少？"
+    }
+  }
+}
+

@@ -1,0 +1,19 @@
+{
+  "cmd": "aibot_event_callback",
+  "headers": {
+    "req_id": "sample-req-event-001",
+    "timestamp": 1782961230
+  },
+  "body": {
+    "msgid": "MSG_EVENT_001",
+    "aibotid": "AIBOT_DEMO",
+    "chatid": "CHAT_SINGLE_003",
+    "chattype": "single",
+    "from": {
+      "userid": "USER_004",
+      "name": "Event User"
+    },
+    "eventtype": "enter_chat"
+  }
+}
+
