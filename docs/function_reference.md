@@ -160,6 +160,10 @@
 | `distinct_project_values(ctx, params)` | 枚举项目字段的已有取值及数量。 |
 | `rank_projects(ctx, params)` | 按项目数值字段做 Top/Bottom 排行。 |
 | `summarize_projects(ctx, params)` | 对项目筛选结果做 count、sum、avg、min、max 摘要。 |
+| `advanced_project_query(ctx, params)` | 项目高级查询，支持派生口径、阈值条件、字段间比较、明细/计数/分组/排行/摘要。 |
+| `advanced_fund_query(ctx, params)` | 基金高级查询，支持派生口径、阈值条件、字段间比较、明细/计数/分组/排行/摘要。 |
+| `duplicate_project_groups(ctx, params)` | 查同一项目多基金、多投资时间、多字段不一致等重复项目问题。 |
+| `project_fund_join_query(ctx, params)` | 项目表按基金名称连接基金表，处理项目和基金状态/日期交叉问题。 |
 
 ### Agent Entrypoints
 
@@ -188,3 +192,19 @@
 | 接查表问答 | 在 `table_qa` route 下调用 `agent.py` 的 `call_tool`。 |
 | 处理文件/图片/视频 | 在 `media_ingest` route 下补下载、AES 解密、对象存储和解析。 |
 | 增加新消息类型 | 先扩展 `normalize_message`，再扩展 `dispatch_message` 和 `build_reply`。 |
+
+## Advanced Query Parameters
+
+`advanced_project_query` 和 `advanced_fund_query` 共享同一套参数：
+
+| 参数 | 含义 |
+|---|---|
+| `mode` | `records`, `count`, `group`, `rank`, `summary`。 |
+| `filters` | 兼容原有 `keyword/manager/status/industry/wuxi/listed` 等简单过滤。 |
+| `derived` | 派生口径，例如项目的 `listed`, `post_listed`, `fully_exited`, `has_remaining_principal`, `float_loss`, `wuxi`, `key_industry`；基金的 `active`, `inactive`, `exit_phase`, `missing_due_date`, `has_investment`, `low_paid_in_ratio`。 |
+| `conditions` | 单字段条件，例如 `{"field":"投资金额","op":"gt","value":5000,"type":"number"}`。 |
+| `comparisons` | 字段间比较，例如 `{"left":"剩余在投项目估值","op":"gt","right":"剩余在投本金","type":"number"}`。 |
+| `fields` | `records/rank` 模式返回字段。 |
+| `metrics` | `group/summary` 模式数值字段。 |
+| `group_by` | `group` 模式分组字段。 |
+| `metric` | `rank` 模式排序指标。 |

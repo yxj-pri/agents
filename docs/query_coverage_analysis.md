@@ -48,6 +48,9 @@
 | 枚举字段取值 | `distinct_fund_values`, `distinct_project_values` | “有哪些分类/阶段/行业/地区”。 |
 | 排行 | `rank_funds`, `rank_projects` | “最高/最低/前十/后十”。 |
 | 多指标摘要 | `summarize_funds`, `summarize_projects` | “整体情况/概览/仪表盘”。 |
+| 复杂组合筛选 | `advanced_fund_query`, `advanced_project_query` | “上市且未完全退出且浮亏/金额超过阈值/字段间比较”。 |
+| 重复与口径冲突 | `duplicate_project_groups` | “同一项目被多个基金投资/字段不一致/是否重复统计”。 |
+| 项目基金穿透 | `project_fund_join_query` | “基金到期后仍有项目本金/基金状态和项目状态交叉”。 |
 | 安全调用 | `safe_call_tool` | 出错也返回 `ok:false` 和空结果骨架。 |
 
 ## 100 Simulated Common Questions

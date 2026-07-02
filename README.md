@@ -46,6 +46,10 @@ python -m unittest discover -s tests -p "*smoke*.py"
 
 `docs/query_coverage_analysis.md`
 
+200 个复杂问题覆盖审计见：
+
+`docs/two_hundred_question_coverage.md`
+
 数据源：
 
 `..\fund_local_demo\instance\funddatabase_demo.sqlite`
