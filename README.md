@@ -16,6 +16,18 @@
 python -m wecom_bot_mvp.cli --input samples/wecom_text_message.json --pretty
 ```
 
+本地 API 模拟：
+
+```powershell
+python -m wecom_bot_mvp.api --host 127.0.0.1 --port 8765
+```
+
+接口：
+
+- `GET /health`
+- `POST /process`：JSON body 为企微回调 payload
+- `GET /process?payload=...`：URL 编码后的企微回调 payload
+
 Smoke test：
 
 ```powershell

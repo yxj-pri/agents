@@ -37,9 +37,19 @@ This MVP covers only the part after a WeCom callback is received and before a re
 python -m wecom_bot_mvp.cli --input samples/wecom_text_message.json --pretty
 ```
 
+## Local API Simulation
+
+```powershell
+python -m wecom_bot_mvp.api --host 127.0.0.1 --port 8765
+```
+
+- `GET /health` returns service health.
+- `POST /process` accepts a WeCom callback JSON body and returns the pipeline output.
+- `GET /process?payload=...` accepts a URL-encoded callback JSON object and returns the pipeline output.
+
 ## Smoke Test
 
 ```powershell
 python -m unittest discover -s tests -p "*smoke*.py"
+python -m unittest discover -s tests -p "*api_smoke*.py"
 ```
-
