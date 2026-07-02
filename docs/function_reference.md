@@ -95,7 +95,7 @@
 
 ## SQLite Table Agent
 
-`agent.py` 是事实查询和计算工具箱。它不做自然语言理解，只执行 LLM 已经选择好的工具和结构化参数。
+`table_agent` 是事实查询和计算工具箱。它不做自然语言理解，只执行 LLM 已经选择好的工具和结构化参数。根目录 `agent.py` 现在保留为兼容入口，实际实现位于 `table_agent/core.py`。
 
 ### Connection and SQL Helpers
 
@@ -173,7 +173,7 @@
 | `call_tool(tool, params, db_path=DEFAULT_DB_PATH)` | 根据工具名调用对应 public tool。 |
 | `safe_call_tool(tool, params, db_path=DEFAULT_DB_PATH)` | 安全调用工具，成功返回 `ok:true`，异常返回 `ok:false` 和空结果骨架。 |
 | `legacy_question_response(question)` | 兼容旧入口，提示需要 LLM 先选工具。 |
-| `main()` | `agent.py` 命令行入口。 |
+| `main()` | `agent.py` 和 `python -m table_agent` 共用的命令行入口。 |
 
 ## Tests
 
@@ -189,7 +189,7 @@
 |---|---|
 | 接真实企业微信 WebSocket | 在外层连接服务中调用 `process_callback`，然后发送 `reply.command`。 |
 | 接 DS 或大模型处理普通问题 | 替换或扩展 `raw_echo` route 的 handler。 |
-| 接查表问答 | 在 `table_qa` route 下调用 `agent.py` 的 `call_tool`。 |
+| 接查表问答 | 在 `table_qa` route 下调用 `table_agent.safe_call_tool` 或 `table_agent.call_tool`。 |
 | 处理文件/图片/视频 | 在 `media_ingest` route 下补下载、AES 解密、对象存储和解析。 |
 | 增加新消息类型 | 先扩展 `normalize_message`，再扩展 `dispatch_message` 和 `build_reply`。 |
 

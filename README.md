@@ -62,7 +62,7 @@ Excel 到 SQLite 的导入逻辑仍在 `..\fund_local_demo\scripts` 里。
 
 1. 企业微信或前端收到用户问题。
 2. 大模型判断应该调用哪个工具，并生成结构化 `params`。
-3. `agent.py` 只执行 SQLite 查询、筛选、统计和求和。
+3. `table_agent` 只执行 SQLite 查询、筛选、统计和求和；`agent.py` 保留为兼容入口。
 4. 大模型拿工具返回的 `records`、`count`、`totals`、`groups` 汇总表达。
 
 也就是说：
@@ -74,6 +74,12 @@ Excel 到 SQLite 的导入逻辑仍在 `..\fund_local_demo\scripts` 里。
 
 ```powershell
 python -B agent.py --list-tools
+```
+
+新代码也可以直接使用包入口：
+
+```powershell
+python -m table_agent --list-tools
 ```
 
 ## 精确信息查找

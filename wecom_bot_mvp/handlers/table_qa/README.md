@@ -1,4 +1,3 @@
 # Table QA Handler Placeholder
 
-Reserved for later integration with `agent.py` and the fund/project SQLite tool layer.
-
+Reserved for later integration with `table_agent` and the fund/project SQLite tool layer.

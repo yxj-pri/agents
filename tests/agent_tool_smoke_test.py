@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from agent import DEFAULT_DB_PATH, safe_call_tool
+from agent import safe_call_tool as legacy_safe_call_tool
+from table_agent import DEFAULT_DB_PATH, safe_call_tool
 
 
 class AgentToolSmokeTest(unittest.TestCase):
@@ -44,6 +45,11 @@ class AgentToolSmokeTest(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertIn("error", result)
         self.assertEqual(result["result"]["records"], [])
+
+    def test_legacy_agent_import_still_works(self) -> None:
+        result = legacy_safe_call_tool("rank_projects", {"metric": "不存在字段"})
+        self.assertFalse(result["ok"])
+        self.assertIn("error", result)
 
     @unittest.skipUnless(DEFAULT_DB_PATH.exists(), "SQLite demo database is not available")
     def test_advanced_project_query_supports_derived_and_numeric_conditions(self) -> None:
