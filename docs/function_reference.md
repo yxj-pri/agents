@@ -148,12 +148,18 @@
 | `count_funds(ctx, params)` | 统计基金数量。 |
 | `sum_funds(ctx, params)` | 合计基金数值字段。 |
 | `group_funds(ctx, params)` | 基金分组统计。 |
+| `distinct_fund_values(ctx, params)` | 枚举基金字段的已有取值及数量。 |
+| `rank_funds(ctx, params)` | 按基金数值字段做 Top/Bottom 排行。 |
+| `summarize_funds(ctx, params)` | 对基金筛选结果做 count、sum、avg、min、max 摘要。 |
 | `find_project_exact(ctx, params)` | 按项目名称精确查找项目，可用基金名缩小范围。 |
 | `search_projects(ctx, params)` | 按关键词模糊查找项目候选。 |
 | `filter_projects(ctx, params)` | 筛选项目明细。 |
 | `count_projects(ctx, params)` | 统计项目数量。 |
 | `sum_projects(ctx, params)` | 合计项目数值字段。 |
 | `group_projects(ctx, params)` | 项目分组统计。 |
+| `distinct_project_values(ctx, params)` | 枚举项目字段的已有取值及数量。 |
+| `rank_projects(ctx, params)` | 按项目数值字段做 Top/Bottom 排行。 |
+| `summarize_projects(ctx, params)` | 对项目筛选结果做 count、sum、avg、min、max 摘要。 |
 
 ### Agent Entrypoints
 
@@ -161,6 +167,7 @@
 |---|---|
 | `tool_schema()` | 输出工具说明和参数示例。 |
 | `call_tool(tool, params, db_path=DEFAULT_DB_PATH)` | 根据工具名调用对应 public tool。 |
+| `safe_call_tool(tool, params, db_path=DEFAULT_DB_PATH)` | 安全调用工具，成功返回 `ok:true`，异常返回 `ok:false` 和空结果骨架。 |
 | `legacy_question_response(question)` | 兼容旧入口，提示需要 LLM 先选工具。 |
 | `main()` | `agent.py` 命令行入口。 |
 
@@ -170,6 +177,7 @@
 |---|---|
 | `tests/smoke_test.py` | 直接调用 `process_callback`，覆盖文本、表格问题、文件、进入会话事件。 |
 | `tests/api_smoke_test.py` | 启动本地 HTTP server，覆盖 `GET /health`、`POST /process`、`GET /process?payload=...`。 |
+| `tests/agent_tool_smoke_test.py` | 使用真实 SQLite demo 库覆盖字段枚举、排行、摘要和安全错误返回。 |
 
 ## Recommended Extension Points
 
@@ -180,4 +188,3 @@
 | 接查表问答 | 在 `table_qa` route 下调用 `agent.py` 的 `call_tool`。 |
 | 处理文件/图片/视频 | 在 `media_ingest` route 下补下载、AES 解密、对象存储和解析。 |
 | 增加新消息类型 | 先扩展 `normalize_message`，再扩展 `dispatch_message` 和 `build_reply`。 |
-

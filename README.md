@@ -42,6 +42,10 @@ python -m unittest discover -s tests -p "*smoke*.py"
 
 `docs/function_reference.md`
 
+查询覆盖分析和 100 个常见问题模拟见：
+
+`docs/query_coverage_analysis.md`
+
 数据源：
 
 `..\fund_local_demo\instance\funddatabase_demo.sqlite`

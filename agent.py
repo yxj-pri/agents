@@ -146,12 +146,24 @@ TOOL_DESCRIPTIONS = {
     "count_funds": "按筛选条件统计基金数量。",
     "sum_funds": "按筛选条件合计基金数值字段，例如认缴、实缴、估值、回笼。",
     "group_funds": "按一个基金字段分组统计数量和可选数值字段合计。",
+    "distinct_fund_values": "枚举基金字段的常见取值及数量，例如管理人、阶段、注册地、基金分类。",
+    "rank_funds": "按基金数值字段做 Top/Bottom 排行，例如估值、认缴、实缴、IRR、回笼。",
+    "summarize_funds": "对基金筛选结果做多指标摘要，返回 count、sum、avg、min、max。",
     "find_project_exact": "按项目名称精确查找项目事实，可附加基金名称缩小范围。",
     "search_projects": "按关键词模糊查找项目候选。适合项目名、公司名不完整，需要先消歧。",
     "filter_projects": "按基金、管理人、阶段、地区、行业、上市、无锡等筛选项目明细。",
     "count_projects": "按筛选条件统计项目数量。",
     "sum_projects": "按筛选条件合计项目数值字段，例如投资金额、退出金额、剩余本金、估值。",
     "group_projects": "按一个项目字段分组统计数量和可选数值字段合计。",
+    "distinct_project_values": "枚举项目字段的常见取值及数量，例如行业、阶段、注册地、是否上市。",
+    "rank_projects": "按项目数值字段做 Top/Bottom 排行，例如投资金额、退出金额、估值、IRR。",
+    "summarize_projects": "对项目筛选结果做多指标摘要，返回 count、sum、avg、min、max。",
+}
+
+
+DEFAULT_SUMMARY_METRICS = {
+    "fund": ["基金初始认缴-5月", "基金初始实缴-5月", "基金最新估值", "本年回笼 【2026年】"],
+    "project": ["投资金额", "退出金额", "剩余在投本金", "剩余在投项目估值", "2026投资金额"],
 }
 
 
@@ -469,6 +481,134 @@ def group_records(
     }
 
 
+# Category 4: field exploration. Use this when the model needs to know which
+# values exist in a field before selecting a precise filter.
+def distinct_values(
+    connection: sqlite3.Connection,
+    *,
+    target: str,
+    field: str,
+    filters: dict[str, Any] | None,
+    limit: int,
+) -> dict[str, Any]:
+    config = require_target(target)
+    group_field = validate_group_field(connection, target, field)
+    where_sql, params = build_where(target, filters)
+    value_expr = json_text_expr(group_field)
+    non_empty = f"{value_expr} != ''"
+    where_sql = (where_sql + " AND " if where_sql else " WHERE ") + non_empty
+    sql = (
+        f"SELECT {value_expr} AS value, COUNT(*) AS count "
+        f"FROM {config['table']}"
+        f"{where_sql} "
+        f"GROUP BY {value_expr} "
+        "ORDER BY count DESC, value ASC "
+        "LIMIT ?"
+    )
+    rows = connection.execute(sql, [*params, max(1, min(int(limit), 200))]).fetchall()
+    return {
+        "target": target,
+        "operation": "distinct",
+        "filters": filters or {},
+        "field": group_field,
+        "values": rows_to_dicts(rows),
+        "value_count": len(rows),
+        "sql": sql,
+    }
+
+
+# Category 5: rankings. Use this for Top/Bottom questions; the metric is kept
+# explicit and validated against numeric fields.
+def rank_records(
+    connection: sqlite3.Connection,
+    *,
+    target: str,
+    filters: dict[str, Any] | None,
+    metric: str,
+    direction: str,
+    fields: list[str] | None,
+    limit: int,
+) -> dict[str, Any]:
+    config = require_target(target)
+    metric_field = validate_numeric_fields(connection, target, [metric])[0]
+    selected_fields = validate_fields(connection, target, fields)
+    if metric_field not in selected_fields:
+        selected_fields = [*selected_fields, metric_field]
+    order = "ASC" if str(direction).lower() in {"asc", "bottom", "lowest", "min"} else "DESC"
+    where_sql, params = build_where(target, filters)
+    metric_expr = json_number_expr(metric_field)
+    sql = (
+        f"SELECT {select_sql(target, selected_fields)}, ROUND({metric_expr}, 6) AS metric_value "
+        f"FROM {config['table']}"
+        f"{where_sql} "
+        f"ORDER BY metric_value {order}, {config['id_col']} ASC "
+        "LIMIT ?"
+    )
+    rows = connection.execute(sql, [*params, max(1, min(int(limit), 200))]).fetchall()
+    return {
+        "target": target,
+        "operation": "rank",
+        "filters": filters or {},
+        "metric": metric_field,
+        "direction": "asc" if order == "ASC" else "desc",
+        "fields": selected_fields,
+        "records": rows_to_dicts(rows),
+        "record_count": len(rows),
+        "sql": sql,
+    }
+
+
+# Category 6: multi-metric summaries. Use this for compact dashboards where the
+# user asks for totals, averages, extremes, and counts together.
+def summarize_records(
+    connection: sqlite3.Connection,
+    *,
+    target: str,
+    filters: dict[str, Any] | None,
+    metrics: list[str] | None,
+) -> dict[str, Any]:
+    config = require_target(target)
+    requested_metrics = metrics or DEFAULT_SUMMARY_METRICS[target]
+    available = set(headers_for(connection, target))
+    metric_fields = validate_numeric_fields(
+        connection,
+        target,
+        [field for field in requested_metrics if field in available],
+    )
+    where_sql, params = build_where(target, filters)
+    cols = ["COUNT(*) AS count"]
+    for field in metric_fields:
+        number = json_number_expr(field)
+        cols.extend(
+            [
+                f"ROUND(SUM({number}), 6) AS [{field}__sum]",
+                f"ROUND(AVG({number}), 6) AS [{field}__avg]",
+                f"ROUND(MIN({number}), 6) AS [{field}__min]",
+                f"ROUND(MAX({number}), 6) AS [{field}__max]",
+            ]
+        )
+    sql = f"SELECT {', '.join(cols)} FROM {config['table']}{where_sql}"
+    row = dict(connection.execute(sql, params).fetchone())
+    metrics_summary = {
+        field: {
+            "sum": row.get(f"{field}__sum"),
+            "avg": row.get(f"{field}__avg"),
+            "min": row.get(f"{field}__min"),
+            "max": row.get(f"{field}__max"),
+        }
+        for field in metric_fields
+    }
+    return {
+        "target": target,
+        "operation": "summary",
+        "filters": filters or {},
+        "metrics": metric_fields,
+        "count": int(row["count"]),
+        "summary": metrics_summary,
+        "sql": sql,
+    }
+
+
 # Public tool implementations. These thin wrappers are the only functions an
 # LLM-facing layer should call; they validate params and delegate to SQL helpers.
 def get_schema(ctx: QueryContext, params: dict[str, Any]) -> dict[str, Any]:
@@ -546,6 +686,40 @@ def group_funds(ctx: QueryContext, params: dict[str, Any]) -> dict[str, Any]:
         )
 
 
+def distinct_fund_values(ctx: QueryContext, params: dict[str, Any]) -> dict[str, Any]:
+    with connect(ctx.db_path) as connection:
+        return distinct_values(
+            connection,
+            target="fund",
+            field=require_param(params, "field"),
+            filters=params.get("filters") or {},
+            limit=int(params.get("limit", 50)),
+        )
+
+
+def rank_funds(ctx: QueryContext, params: dict[str, Any]) -> dict[str, Any]:
+    with connect(ctx.db_path) as connection:
+        return rank_records(
+            connection,
+            target="fund",
+            filters=params.get("filters") or {},
+            metric=require_param(params, "metric"),
+            direction=str(params.get("direction", "desc")),
+            fields=params.get("fields"),
+            limit=int(params.get("limit", 20)),
+        )
+
+
+def summarize_funds(ctx: QueryContext, params: dict[str, Any]) -> dict[str, Any]:
+    with connect(ctx.db_path) as connection:
+        return summarize_records(
+            connection,
+            target="fund",
+            filters=params.get("filters") or {},
+            metrics=params.get("metrics"),
+        )
+
+
 def find_project_exact(ctx: QueryContext, params: dict[str, Any]) -> dict[str, Any]:
     with connect(ctx.db_path) as connection:
         return query_records(
@@ -608,6 +782,40 @@ def group_projects(ctx: QueryContext, params: dict[str, Any]) -> dict[str, Any]:
         )
 
 
+def distinct_project_values(ctx: QueryContext, params: dict[str, Any]) -> dict[str, Any]:
+    with connect(ctx.db_path) as connection:
+        return distinct_values(
+            connection,
+            target="project",
+            field=require_param(params, "field"),
+            filters=params.get("filters") or {},
+            limit=int(params.get("limit", 50)),
+        )
+
+
+def rank_projects(ctx: QueryContext, params: dict[str, Any]) -> dict[str, Any]:
+    with connect(ctx.db_path) as connection:
+        return rank_records(
+            connection,
+            target="project",
+            filters=params.get("filters") or {},
+            metric=require_param(params, "metric"),
+            direction=str(params.get("direction", "desc")),
+            fields=params.get("fields"),
+            limit=int(params.get("limit", 20)),
+        )
+
+
+def summarize_projects(ctx: QueryContext, params: dict[str, Any]) -> dict[str, Any]:
+    with connect(ctx.db_path) as connection:
+        return summarize_records(
+            connection,
+            target="project",
+            filters=params.get("filters") or {},
+            metrics=params.get("metrics"),
+        )
+
+
 TOOLS: dict[str, Callable[[QueryContext, dict[str, Any]], dict[str, Any]]] = {
     "get_schema": get_schema,
     "find_fund_exact": find_fund_exact,
@@ -616,12 +824,18 @@ TOOLS: dict[str, Callable[[QueryContext, dict[str, Any]], dict[str, Any]]] = {
     "count_funds": count_funds,
     "sum_funds": sum_funds,
     "group_funds": group_funds,
+    "distinct_fund_values": distinct_fund_values,
+    "rank_funds": rank_funds,
+    "summarize_funds": summarize_funds,
     "find_project_exact": find_project_exact,
     "search_projects": search_projects,
     "filter_projects": filter_projects,
     "count_projects": count_projects,
     "sum_projects": sum_projects,
     "group_projects": group_projects,
+    "distinct_project_values": distinct_project_values,
+    "rank_projects": rank_projects,
+    "summarize_projects": summarize_projects,
 }
 
 
@@ -670,6 +884,22 @@ def tool_schema() -> dict[str, Any]:
                 "group_by": "十大行业",
                 "metrics": ["投资金额"],
             },
+            "distinct_project_values": {
+                "field": "十大行业",
+                "filters": {"wuxi": True},
+                "limit": 20,
+            },
+            "rank_projects": {
+                "filters": {"wuxi": True},
+                "metric": "投资金额",
+                "direction": "desc",
+                "fields": ["项目名称", "基金名称", "投资金额", "十大行业"],
+                "limit": 10,
+            },
+            "summarize_funds": {
+                "filters": {"status": "在管"},
+                "metrics": ["基金初始认缴-5月", "基金初始实缴-5月", "基金最新估值"],
+            },
         },
     }
 
@@ -682,6 +912,27 @@ def call_tool(tool: str, params: dict[str, Any], db_path: Path = DEFAULT_DB_PATH
     result["tool"] = tool
     result["data_source"] = str(db_path)
     return result
+
+
+def safe_call_tool(tool: str, params: dict[str, Any], db_path: Path = DEFAULT_DB_PATH) -> dict[str, Any]:
+    try:
+        result = call_tool(tool, params, db_path)
+        return {"ok": True, "error": None, "result": result}
+    except Exception as exc:
+        return {
+            "ok": False,
+            "error": {
+                "type": exc.__class__.__name__,
+                "message": str(exc),
+            },
+            "result": {
+                "tool": tool,
+                "params": params,
+                "data_source": str(db_path),
+                "records": [],
+                "record_count": 0,
+            },
+        }
 
 
 def legacy_question_response(question: str) -> dict[str, Any]:
@@ -709,7 +960,7 @@ def main() -> None:
 
     if args.tool:
         params = json.loads(args.params)
-        result = call_tool(args.tool, params, Path(args.db))
+        result = safe_call_tool(args.tool, params, Path(args.db))
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return
 
