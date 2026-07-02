@@ -54,6 +54,14 @@ python -m unittest discover -s tests -p "*smoke*.py"
 
 `docs/test_plan.md`
 
+本地数据库访问说明见：
+
+`docs/database_access.md`
+
+LLM/DS 函数调用指引见：
+
+`docs/llm_tool_calling_guide.md`
+
 数据源：
 
 `..\fund_local_demo\instance\funddatabase_demo.sqlite`
