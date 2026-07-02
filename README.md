@@ -38,6 +38,10 @@ python -m unittest discover -s tests -p "*smoke*.py"
 
 `docs/wecom_mvp_architecture.md`
 
+函数总览见：
+
+`docs/function_reference.md`
+
 数据源：
 
 `..\fund_local_demo\instance\funddatabase_demo.sqlite`
