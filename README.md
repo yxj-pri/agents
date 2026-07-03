@@ -6,14 +6,15 @@
 
 本目录新增了一个最小可行版本的企业微信消息处理骨架，范围限定在：
 
-`收到企微回调 JSON -> 归一化消息参数 -> 分派任务 -> 生成待回传 command`
+`收到企微回调 JSON -> 归一化消息参数 -> 分派任务 -> 表格问答工具调用 -> 生成待回传 command`
 
-它不负责真实 WebSocket 连接，也不实际发送消息。
+它不负责真实 WebSocket 连接；当前提供 `FakeSender`/`NoopSender`，用于测试未来发送层要接收的 command。
 
 运行样例：
 
 ```powershell
 python -m wecom_bot_mvp.cli --input samples/wecom_text_message.json --pretty
+python -m wecom_bot_mvp.cli --input samples/wecom_table_question.json --pretty
 ```
 
 本地 API 模拟：
@@ -37,6 +38,10 @@ python -m unittest discover -s tests -p "*smoke*.py"
 架构说明见：
 
 `docs/wecom_mvp_architecture.md`
+
+企微入站、表格问答、sender 集成说明见：
+
+`docs/wecom_pipeline_integration.md`
 
 函数总览见：
 

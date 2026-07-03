@@ -65,9 +65,9 @@ class WeComMvpApiSmokeTest(unittest.TestCase):
         result = self.get_json("/process?payload=" + quote(payload, safe=""))
         self.assertTrue(result["ok"])
         self.assertEqual(result["dispatch"]["route"], "table_qa")
+        self.assertEqual(result["table_qa"]["plan"]["tool"], "sum_projects")
         self.assertIn("markdown", result["reply"]["command"]["body"])
 
 
 if __name__ == "__main__":
     unittest.main()
-

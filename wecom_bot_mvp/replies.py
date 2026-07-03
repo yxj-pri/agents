@@ -71,7 +71,7 @@ def render_placeholder(task: DispatchTask) -> str:
     return "该消息已进入后续处理框架：\n\n```json\n" + compact_json(payload) + "\n```"
 
 
-def build_reply(message: NormalizedMessage, task: DispatchTask) -> ReplyEnvelope:
+def build_reply(message: NormalizedMessage, task: DispatchTask, markdown_override: str | None = None) -> ReplyEnvelope:
     """Convert a dispatch task into the command expected by the future sender."""
     task_dict = asdict(task)
 
@@ -84,8 +84,10 @@ def build_reply(message: NormalizedMessage, task: DispatchTask) -> ReplyEnvelope
     if task.route == "raw_echo":
         return ReplyEnvelope(True, markdown_command(message, render_raw_echo(task)), task.route, task_dict)
 
+    if markdown_override is not None:
+        return ReplyEnvelope(True, markdown_command(message, markdown_override), task.route, task_dict)
+
     if task.route in {"table_qa", "media_ingest", "template_card", "feedback"}:
         return ReplyEnvelope(True, markdown_command(message, render_placeholder(task)), task.route, task_dict)
 
     return ReplyEnvelope(True, markdown_command(message, render_placeholder(task)), task.route, task_dict)
-

@@ -24,11 +24,14 @@ class WeComMvpSmokeTest(unittest.TestCase):
         self.assertEqual(result["reply"]["command"]["cmd"], "aibot_respond_msg")
         self.assertIn("raw_body", result["dispatch"]["params"])
 
-    def test_table_question_is_routed_without_executing_table_logic(self) -> None:
+    def test_table_question_executes_table_qa_and_returns_markdown(self) -> None:
         result = process_callback(load_sample("wecom_table_question.json"))
         self.assertEqual(result["dispatch"]["route"], "table_qa")
+        self.assertTrue(result["table_qa"]["ok"], result["table_qa"].get("error"))
+        self.assertEqual(result["table_qa"]["plan"]["tool"], "sum_projects")
         content = result["reply"]["command"]["body"]["markdown"]["content"]
-        self.assertIn("后续处理框架", content)
+        self.assertIn("工具：`sum_projects`", content)
+        self.assertIn("结果摘要", content)
 
     def test_file_message_is_routed_to_media_placeholder(self) -> None:
         result = process_callback(load_sample("wecom_file_message.json"))
@@ -43,4 +46,3 @@ class WeComMvpSmokeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
